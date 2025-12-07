@@ -16,6 +16,8 @@ import androidx.navigation.NavController
 import com.google.firebase.firestore.FirebaseFirestore
 import androidx.compose.ui.graphics.Color
 import android.util.Patterns
+import com.google.firebase.database.FirebaseDatabase
+
 
 @Composable
 /*fun RegisterScreen(
@@ -118,6 +120,25 @@ fun RegisterScreen(navController: NavController) {
 
             auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener {
+
+                    val database = FirebaseDatabase.getInstance().reference
+
+                    val user = FirebaseAuth.getInstance().currentUser
+                    val uid = user?.uid ?: return@addOnSuccessListener
+
+                    val userData = mapOf(
+                        "nombre" to nombre,
+                        "email" to email
+                    )
+
+                    database.child("usuarios").child(uid).setValue(userData)
+                        .addOnSuccessListener {
+                            mensaje = "Usuario guardado en Realtime Database"
+                            navController.navigate("login")
+                        }
+                        .addOnFailureListener {
+                            mensaje = "Error al guardar en la base de datos"
+                        }
 
                     mensaje = "Registro exitoso"
 

@@ -63,6 +63,9 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-analytics")
 
+    //Realtime Database
+    implementation("com.google.firebase:firebase-database-ktx")
+
     // Debug
     debugImplementation("androidx.compose.ui:ui-tooling")
 
