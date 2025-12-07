@@ -13,14 +13,95 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import androidx.navigation.NavController
+import com.google.firebase.firestore.FirebaseFirestore
 
 
 @Composable
 /*fun RegisterScreen(
     onBackToLogin: () -> Unit = {}
 )*/
-fun RegisterScreen(navController: NavController)
-{
+fun RegisterScreen(navController: NavController) {
+
+    val context = LocalContext.current
+    val auth = FirebaseAuth.getInstance()
+    val db = FirebaseFirestore.getInstance()
+
+    var nombre by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        OutlinedTextField(
+            value = nombre,
+            onValueChange = { nombre = it },
+            label = { Text("Nombre") }
+        )
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Correo") }
+        )
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Contraseña") },
+            visualTransformation = PasswordVisualTransformation()
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Button(onClick = {
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .addOnCompleteListener { task ->
+
+                    if (task.isSuccessful) {
+
+                        val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
+
+                        val usuario = hashMapOf(
+                            "uid" to uid,
+                            "nombre" to nombre,
+                            "email" to email
+                        )
+
+                        db.collection("usuarios")
+                            .document(uid)
+                            .set(usuario)
+                            .addOnSuccessListener {
+                                Toast.makeText(context, "Registro exitoso", Toast.LENGTH_SHORT).show()
+                                navController.navigate("home")
+                            }
+                            .addOnFailureListener { e ->
+                                Toast.makeText(context, e.message ?: "Error Firestore", Toast.LENGTH_LONG).show()
+                            }
+
+                    } else {
+                        Toast.makeText(
+                            context,
+                            task.exception?.message ?: "Error en registro",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+        }) {
+            Text("Registrarse")
+        }
+    }
+}
+
+
+
+/*{
     val context = LocalContext.current
     val auth = FirebaseAuth.getInstance()
 
@@ -121,3 +202,6 @@ fun RegisterScreen(navController: NavController)
         }
     }
 }
+
+
+ */

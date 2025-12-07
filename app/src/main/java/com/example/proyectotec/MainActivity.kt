@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.proyectotec.ui.theme.ProyectoTecTheme
+import com.google.firebase.auth.FirebaseAuth
 
 
 
@@ -20,11 +21,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ProyectoTecTheme {
-                    val navController = rememberNavController()
-
+                val auth = FirebaseAuth.getInstance()
+                val startDestination = if (auth.currentUser != null) {
+                    "home"
+                } else {
+                    "login"
+                }
+                val navController = rememberNavController()
                     NavHost(
                         navController = navController,
-                        startDestination = "login"
+                        startDestination = startDestination
                     ) {
 
                         composable("login") {
@@ -36,7 +42,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable("home") {
-                            HomeScreen()
+                            HomeScreen(navController)
                         }
 
                     }
