@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import androidx.navigation.NavController
 import com.google.firebase.firestore.FirebaseFirestore
-
+import androidx.compose.ui.graphics.Color
+import android.util.Patterns
 
 @Composable
 /*fun RegisterScreen(
@@ -29,6 +30,7 @@ fun RegisterScreen(navController: NavController) {
     var nombre by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mensaje by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -57,7 +59,7 @@ fun RegisterScreen(navController: NavController) {
         )
 
         Spacer(modifier = Modifier.height(20.dp))
-
+/*
         Button(onClick = {
 
             auth.createUserWithEmailAndPassword(email, password)
@@ -93,9 +95,51 @@ fun RegisterScreen(navController: NavController) {
                     }
                 }
 
-        }) {
+        })
+
+       */
+        Button(onClick = {
+
+            // 1️ Validación de campos vacíos
+            if (email.isBlank() || password.isBlank() || nombre.isBlank()) {
+                mensaje = "Todos los campos son obligatorios"
+                return@Button
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                mensaje = "Correo inválido"
+                return@Button
+            }
+
+            if (password.length < 6) {
+                mensaje = "La contraseña debe tener al menos 6 caracteres"
+                return@Button
+            }
+
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener {
+
+                    mensaje = "Registro exitoso"
+
+                    navController.navigate("login") {
+                    popUpTo("Register") { inclusive = true }
+                }
+                }
+                .addOnFailureListener { error ->
+                    mensaje = error.message ?: "Error en el registro"
+                }
+        })
+        {
             Text("Registrarse")
         }
+        if (mensaje.isNotEmpty()) {
+        Text(
+            text = mensaje,
+            color = Color.Red,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+    }
+
     }
 }
 
