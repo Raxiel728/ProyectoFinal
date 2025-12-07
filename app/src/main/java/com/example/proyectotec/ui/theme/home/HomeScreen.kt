@@ -1,5 +1,8 @@
 package com.example.proyectotec.ui.theme.home
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
@@ -34,9 +37,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.google.firebase.database.FirebaseDatabase
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.proyectotec.ui.theme.firebase.FirebaseStorageManager
 
 @Composable
-fun HomeScreen(navController: NavController) {
+/*fun HomeScreen(navController: NavController) {
 
     val auth = FirebaseAuth.getInstance()
     val user = auth.currentUser
@@ -124,6 +129,58 @@ fun HomeScreen(navController: NavController) {
         }
     }
 }
+*/
+fun HomeScreen(navController: NavController) {
+
+    val context = LocalContext.current
+    var imagenUri by remember { mutableStateOf<Uri?>(null) }
+    var mensaje by remember { mutableStateOf("") }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        imagenUri = uri
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Button(onClick = {
+            launcher.launch("image/*")
+        }) {
+            Text("Seleccionar Imagen")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(onClick = {
+            imagenUri?.let {
+                FirebaseStorageManager.subirImagen(
+                    uri = it,
+                    onSuccess = { url ->
+                        mensaje = "Imagen subida ✅"
+                        println("URL: $url")
+                    },
+                    onError = { error ->
+                        mensaje = error
+                    }
+                )
+            } ?: run {
+                mensaje = "Selecciona una imagen primero"
+            }
+        }) {
+            Text("Subir Imagen")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(mensaje)
+    }
+}
+
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

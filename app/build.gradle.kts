@@ -57,6 +57,9 @@ dependencies {
 
     // Firebase BOM
     implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
+    //Estorage
+    implementation("com.google.firebase:firebase-storage-ktx")
+
 
     // Firebase SDKs
     implementation("com.google.firebase:firebase-auth-ktx")
