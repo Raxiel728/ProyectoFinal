@@ -80,7 +80,9 @@ dependencies {
         implementation("com.google.maps.android:maps-compose:6.2.1")
         // Servicios de Google Play para mapas
         implementation("com.google.android.gms:play-services-maps:19.0.0")
-    
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.foundation.layout)
+
     // Debug
     debugImplementation("androidx.compose.ui:ui-tooling")
 
