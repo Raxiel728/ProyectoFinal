@@ -22,7 +22,8 @@ import com.example.proyectotec.ui.theme.map.MapScreen
 import com.example.proyectotec.ui.theme.map.PrepararViajeScreen
 import com.example.proyectotec.ui.theme.media.MediaScreen
 import com.example.proyectotec.ui.theme.register.RegisterScreen
-
+import com.example.proyectotec.ui.theme.map.HistoryScreen
+import com.example.proyectotec.ui.theme.map.FinalizarViaje
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 
@@ -86,7 +87,12 @@ class MainActivity : ComponentActivity() {
                     composable("media") {
                         MediaScreen(navController)
                     }
+                    composable("historial") {
+                        HistoryScreen(navController)
+                    }
 
+                    composable("finalizar_viaje") {
+                        FinalizarViaje(navController) }
                     // 6. PREPARAR VIAJE
                     composable(
                         route = "preparar_viaje/{codigoBici}",
