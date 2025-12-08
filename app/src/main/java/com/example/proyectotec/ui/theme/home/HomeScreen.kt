@@ -13,34 +13,91 @@ import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.background
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Card
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
+
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import com.google.firebase.database.FirebaseDatabase
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.example.proyectotec.ui.theme.firebase.FirebaseStorageManager
 
 @Composable
+
+fun HomeScreen(navController: NavController) {
+
+    val user = FirebaseAuth.getInstance().currentUser
+    val email = user?.email ?: "Correo no disponible"
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Text(
+            text = "¡Bienvenido!",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = email,
+            fontSize = 16.sp
+        )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Button(
+            onClick = {
+                navController.navigate("media")
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Ir a Galeria")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = { navController.navigate("mapa") }, // <--- Esto debe coincidir con el nombre en NavHost
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0F9D58)) // Verde Google Maps (opcional)
+        ) {
+            Text("Ver Mapa")
+        }
+
+        Button(
+            onClick = {
+                FirebaseAuth.getInstance().signOut()
+                navController.navigate("login") {
+                    popUpTo("home") { inclusive = true }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Cerrar Sesión")
+        }
+    }
+}
+
+
 /*fun HomeScreen(navController: NavController) {
 
     val auth = FirebaseAuth.getInstance()
@@ -130,61 +187,3 @@ import com.example.proyectotec.ui.theme.firebase.FirebaseStorageManager
     }
 }
 */
-fun HomeScreen(navController: NavController) {
-
-    val context = LocalContext.current
-    var imagenUri by remember { mutableStateOf<Uri?>(null) }
-    var mensaje by remember { mutableStateOf("") }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        imagenUri = uri
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Button(onClick = {
-            launcher.launch("image/*")
-        }) {
-            Text("Seleccionar Imagen")
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = {
-            imagenUri?.let {
-                FirebaseStorageManager.subirImagen(
-                    uri = it,
-                    onSuccess = { url ->
-                        mensaje = "Imagen subida ✅"
-                        println("URL: $url")
-                    },
-                    onError = { error ->
-                        mensaje = error
-                    }
-                )
-            } ?: run {
-                mensaje = "Selecciona una imagen primero"
-            }
-        }) {
-            Text("Subir Imagen")
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(mensaje)
-    }
-}
-
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun HomeScreenPreview() {
-    val navController = rememberNavController()
-    HomeScreen(navController)
-}

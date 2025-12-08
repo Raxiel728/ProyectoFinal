@@ -1,7 +1,5 @@
 package com.example.proyectotec
 
-
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +10,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.proyectotec.ui.theme.ProyectoTecTheme
+import com.example.proyectotec.ui.theme.map.MapScreen
+import com.example.proyectotec.ui.theme.media.MediaScreen
 import com.google.firebase.auth.FirebaseAuth
 
 
@@ -43,6 +43,12 @@ class MainActivity : ComponentActivity() {
 
                         composable("home") {
                             HomeScreen(navController)
+                        }
+                        composable("media") {
+                            MediaScreen(navController)
+                        }
+                        composable("mapa") {
+                            MapScreen(navController)
                         }
 
                     }

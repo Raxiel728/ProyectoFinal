@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.proyectotec"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.proyectotec"
@@ -42,6 +42,7 @@ android {
     }
 }
 
+
 dependencies {
 
     // Jetpack Compose
@@ -68,7 +69,18 @@ dependencies {
 
     //Realtime Database
     implementation("com.google.firebase:firebase-database-ktx")
+    implementation(libs.androidx.foundation)
 
+    //Media
+    implementation("androidx.media3:media3-exoplayer:1.1.1")
+    implementation("io.coil-kt:coil-compose:2.5.0")
+    implementation(libs.material3)
+
+        // Librería oficial de Maps para Compose
+        implementation("com.google.maps.android:maps-compose:6.2.1")
+        // Servicios de Google Play para mapas
+        implementation("com.google.android.gms:play-services-maps:19.0.0")
+    
     // Debug
     debugImplementation("androidx.compose.ui:ui-tooling")
 
