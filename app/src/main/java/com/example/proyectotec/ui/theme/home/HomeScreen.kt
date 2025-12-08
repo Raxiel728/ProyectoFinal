@@ -80,7 +80,7 @@ fun HomeScreen(navController: NavController) {
                     onClick = {
                         scope.launch { drawerState.close() }
                         // Navegar a la pantalla de historial (debes crearla o definir la ruta)
-                        // navController.navigate("historial")
+                        navController.navigate("historial")
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -257,17 +257,17 @@ fun HomeScreen(navController: NavController) {
                         iconColor = Color(0xFF1565C0),
                         onClick = {
                             // Navegar al historial
-                            // navController.navigate("historial")
+                            navController.navigate("historial")
                         }
                     )
 
                     // Botón Reportar
                     QuickActionCard(
                         title = "Reportar",
-                        icon = Icons.Default.Build, // Cambié CameraAlt por Build para que coincida con el icono
+                        icon = Icons.Default.Build,
                         color = Color(0xFFFFEBEE),
                         iconColor = Color(0xFFC62828),
-                        onClick = { navController.navigate("media") }
+                        onClick = { navController.navigate("reporte") }
                     )
                 }
 

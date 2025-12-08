@@ -156,7 +156,7 @@ fun RentaBiciScreen(navController: NavController) {
 
                         val updates = mapOf(
                             "estado" to "ocupada",     // Cambiamos estado
-                            "bloqueada" to false,      // ¡IMPORTANTE! Desbloqueamos el candado
+                            "bloqueada" to false,      // Desbloqueamos el candado
                             "usuario_actual" to userId,// Asignamos al usuario
                             "ultimaact" to fechaActual // Actualizamos fecha
                         )

@@ -37,7 +37,7 @@ fun MediaScreen(navController: NavController) {
     // Lista de URLs que vienen de la base de datos
     var listaImagenes by remember { mutableStateOf(listOf<String>()) }
 
-    // MEJORA 1: Usar addSnapshotListener para actualizaciones en TIEMPO REAL
+    // Usa addSnapshotListener para actualizaciones en TIEMPO REAL
     // Esto hace que cuando subas la foto, la lista se actualice sola automágicamente.
     DisposableEffect(Unit) {
         val listener = firestore.collection("imagenes")
@@ -71,7 +71,7 @@ fun MediaScreen(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Text("Galería GreenWheels", fontSize = 24.sp)
+        Text("Reporte", fontSize = 24.sp)
 
         Spacer(modifier = Modifier.height(16.dp))
 
