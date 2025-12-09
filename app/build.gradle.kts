@@ -81,6 +81,9 @@ dependencies {
         // Servicios de Google Play para mapas
         implementation("com.google.android.gms:play-services-maps:19.0.0")
     implementation("androidx.compose.material:material-icons-extended")
+
+    //  NUEVO: ubicación (GPS)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation(libs.androidx.foundation.layout)
 
     // Debug
@@ -88,4 +91,7 @@ dependencies {
 
     // Tests
     testImplementation("junit:junit:4.13.2")
+
+
+
 }

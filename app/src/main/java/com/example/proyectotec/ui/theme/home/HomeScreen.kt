@@ -109,7 +109,7 @@ fun HomeScreen(navController: NavController) {
             // BOTÓN FLOTANTE PARA RENTAR
             floatingActionButton = {
                 ExtendedFloatingActionButton(
-                    onClick = { navController.navigate("rent_bike") },
+                    onClick = { navController.navigate("mapa") },
                     containerColor = GreenPrimary,
                     contentColor = Color.White,
                     icon = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
@@ -191,7 +191,7 @@ fun HomeScreen(navController: NavController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .clickable { navController.navigate("mapa") }, // Navegar al mapa
+                        .clickable { navController.navigate("buscar_bici") }, // Navegar al mapa
                     shape = RoundedCornerShape(20.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                 ) {

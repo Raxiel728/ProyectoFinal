@@ -4,6 +4,12 @@ import android.net.Uri
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.core.net.toUri
+import java.io.File
+import java.io.FileOutputStream
+
 object FirebaseStorageManager {
 
     private val storage = FirebaseStorage.getInstance()
@@ -27,4 +33,15 @@ object FirebaseStorageManager {
                 onError(it.message ?: "Error al subir imagen")
             }
     }
+
+    fun guardarImagenTemporal(context: Context, bitmap: Bitmap): Uri {
+        val file = File(context.cacheDir, "foto_${System.currentTimeMillis()}.jpg")
+        val out = FileOutputStream(file)
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out)
+        out.flush()
+        out.close()
+        return file.toUri()
+    }
 }
+
+

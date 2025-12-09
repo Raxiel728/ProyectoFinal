@@ -36,7 +36,10 @@ data class Viaje(
     val fecha: Long = 0,
     val duracionMin: Int = 0,
     val costo: Double = 0.0,
-    val estado: String = "Finalizado" // puede ser "en curso" o "Finalizado"
+    val distanciaKm: Double = 0.0,
+    val velocidadKmh: Double = 0.0,
+    val co2: Double = 0.0,
+    val estado: String = "Finalizado"
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,10 +70,25 @@ fun HistoryScreen(navController: NavController) {
                         val fecha = child.child("fecha").value.toString().toLongOrNull() ?: 0L
                         val duracion = child.child("duracionMin").value.toString().toIntOrNull() ?: 0
                         val costo = child.child("costo").value.toString().toDoubleOrNull() ?: 0.0
-                        // Leemos el estado, si no existe asumimos "Finalizado"
+                        // Leemos el estado, si no existe asumimos Finalizado
                         val estado = child.child("estado").value.toString().ifBlank { "Finalizado" }
+                        val distancia = child.child("distancia_km").value.toString().toDoubleOrNull() ?: 0.0
+                        val velocidad = child.child("velocidad_kmh").value.toString().toDoubleOrNull() ?: 0.0
+                        val co2 = child.child("co2").value.toString().toDoubleOrNull() ?: 0.0
 
-                        viajesTemp.add(Viaje(child.key ?: "", biciId, fecha, duracion, costo, estado))
+                        viajesTemp.add(
+                            Viaje(
+                                id = child.key ?: "",
+                                biciId = biciId,
+                                fecha = fecha,
+                                duracionMin = duracion,
+                                costo = costo,
+                                distanciaKm = distancia,
+                                velocidadKmh = velocidad,
+                                co2 = co2,
+                                estado = estado
+                            )
+                        )
                     }
 
                     // ORDENAMIENTO:
@@ -224,6 +242,26 @@ fun TripCard(viaje: Viaje, primaryColor: Color) {
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Distancia: ${"%.2f".format(viaje.distanciaKm)} km",
+                    fontSize = 12.sp,
+                    color = Color.DarkGray
+                )
+
+                Text(
+                    text = "Velocidad: ${"%.1f".format(viaje.velocidadKmh)} km/h",
+                    fontSize = 12.sp,
+                    color = Color.DarkGray
+                )
+
+                Text(
+                    text = "CO₂: ${"%.1f".format(viaje.co2)} g",
+                    fontSize = 12.sp,
+                    color = Color.DarkGray
+                )
 
                 // Precio
                 Text(

@@ -26,6 +26,23 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import android.net.Uri
+import android.graphics.Bitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.launch
+import androidx.core.net.toUri
+import coil.compose.rememberAsyncImagePainter
+import com.example.proyectotec.ui.theme.firebase.FirebaseStorageManager
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+
 @Composable
 fun RentaBiciScreen(navController: NavController) {
 
@@ -38,6 +55,29 @@ fun RentaBiciScreen(navController: NavController) {
     // --- Firebase ---
     val auth = FirebaseAuth.getInstance()
     val database = FirebaseDatabase.getInstance().reference
+
+    val context = LocalContext.current
+    var fotoInicialUri by remember { mutableStateOf<Uri?>(null) }
+
+    val launcherCamaraInicio = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        if (bitmap != null) {
+            val uri = FirebaseStorageManager.guardarImagenTemporal(context, bitmap)
+            fotoInicialUri = uri
+        }
+    }
+
+    val requestCameraPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launcherCamaraInicio.launch()
+        } else {
+            mensaje = "Se requiere permiso de cámara."
+            isError = true
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -178,8 +218,26 @@ fun RentaBiciScreen(navController: NavController) {
                                     database.child("usuarios").child(userId).child("historial").child(nuevoViajeKey)
                                         .setValue(viajeData)
                                         .addOnSuccessListener {
+
+                                            // ✔ SUBIR FOTO INICIAL SI EXISTE
+                                            if (fotoInicialUri != null) {
+                                                FirebaseStorageManager.subirImagen(
+                                                    uri = fotoInicialUri!!,
+                                                    onSuccess = { url ->
+
+                                                        // Guardar URL en el viaje
+                                                        database.child("usuarios")
+                                                            .child(userId)
+                                                            .child("historial")
+                                                            .child(nuevoViajeKey)
+                                                            .child("foto_inicio")
+                                                            .setValue(url)
+                                                    },
+                                                    onError = { }
+                                                )
+                                            }
+
                                             isLoading = false
-                                            // Navegar a la pantalla de Finalizar (que es la pantalla de "Viaje Activo")
                                             navController.navigate("finalizar_viaje")
                                         }
                                 }
@@ -213,6 +271,8 @@ fun RentaBiciScreen(navController: NavController) {
             } else {
                 Text("Desbloquear Bicicleta", fontSize = 16.sp)
             }
+
+
         }
 
         // --- Mensajes de Feedback ---
@@ -237,6 +297,31 @@ fun RentaBiciScreen(navController: NavController) {
                     )
                 }
             }
+        }
+
+        Button(onClick = {
+
+            val permisoCamara = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            )
+
+            if (permisoCamara == PackageManager.PERMISSION_GRANTED) {
+                launcherCamaraInicio.launch()
+            } else {
+                requestCameraPermission.launch(Manifest.permission.CAMERA)
+            }
+
+        }) {
+            Text("Tomar foto inicial")
+        }
+
+        fotoInicialUri?.let { uri ->
+            Image(
+                painter = rememberAsyncImagePainter(uri),
+                contentDescription = null,
+                modifier = Modifier.size(150.dp)
+            )
         }
     }
 }

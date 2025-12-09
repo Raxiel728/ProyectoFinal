@@ -25,8 +25,29 @@ import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
+import android.net.Uri
+import android.graphics.Bitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.launch
+import androidx.compose.foundation.Image
+import androidx.core.net.toUri
+import coil.compose.rememberAsyncImagePainter
+import com.example.proyectotec.ui.theme.firebase.FirebaseStorageManager
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+
 @Composable
-fun FinalizarViaje(navController: NavController) {
+fun FinalizarViaje(
+    navController: NavController,
+    distanciaTotal: Double,
+    velocidadPromedio: Double,
+    co2Ahorrado: Double
+) {
 
     // --- Configuración y Variables ---
     val auth = FirebaseAuth.getInstance()
@@ -49,6 +70,31 @@ fun FinalizarViaje(navController: NavController) {
     var fechaInicio by remember { mutableStateOf(0L) }
 
     val GreenPrimary = Color(0xFF2E7D32)
+    val context = LocalContext.current
+    var fotoFinalUri by remember { mutableStateOf<Uri?>(null) }
+
+    var mensaje by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
+
+    val launcherCamaraFinal = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap: Bitmap? ->
+        if (bitmap != null) {
+            val uri = FirebaseStorageManager.guardarImagenTemporal(context, bitmap)
+            fotoFinalUri = uri
+        }
+    }
+
+    val requestCameraPermission = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launcherCamaraFinal.launch()
+        } else {
+            mensaje = "Se requiere permiso de cámara para tomar la foto final"
+            isError = true
+        }
+    }
 
     // --- 1. BUSCAR VIAJE ACTIVO AL INICIAR ---
     LaunchedEffect(Unit) {
@@ -210,8 +256,32 @@ fun FinalizarViaje(navController: NavController) {
             // BOTÓN FINALIZAR
             Button(
                 onClick = {
+
+                    // 🟥 1. VALIDAR FOTO FINAL
+                    if (fotoFinalUri == null) {
+                        mensaje = "Debes tomar una foto final para terminar el viaje."
+                        isError = true
+                        return@Button  // ⛔ DETIENE TODO
+                    }
+
                     isFinishing = true
                     if (userId != null && viajeIdActual.isNotEmpty()) {
+
+                        // 🟨  SUBIR FOTO FINAL AQUÍ
+                        if (fotoFinalUri != null) {
+                            FirebaseStorageManager.subirImagen(
+                                uri = fotoFinalUri!!,
+                                onSuccess = { url ->
+                                    database.child("usuarios")
+                                        .child(userId)
+                                        .child("historial")
+                                        .child(viajeIdActual)
+                                        .child("foto_fin")
+                                        .setValue(url)
+                                },
+                                onError = { }
+                            )
+                        }
 
                         // 1. Datos finales
                         val tiempoFinal = System.currentTimeMillis()
@@ -219,12 +289,14 @@ fun FinalizarViaje(navController: NavController) {
                         // Costo mínimo de $5 si duró menos de 2 mins, por ejemplo
                         val costoFinal = if (costoActual < 5.0) 5.0 else costoActual
 
-                        // 2. Actualizar Historial del Usuario
+                        // 2. Actualizar Historial del Usuario (ahora con datos reales)
                         val userUpdates = mapOf<String, Any>(
                             "estado" to "terminado",
                             "duracionMin" to duracionFinalMin,
-                            "costo" to costoFinal
+                            "costo" to costoFinal,
+                            "fechaFin" to tiempoFinal
                         )
+
                         database.child("usuarios").child(userId).child("historial").child(viajeIdActual)
                             .updateChildren(userUpdates)
 
@@ -237,10 +309,12 @@ fun FinalizarViaje(navController: NavController) {
                         database.child("bicicletas").child(biciIdActual)
                             .updateChildren(bikeUpdates)
                             .addOnSuccessListener {
-                                // Éxito total
                                 isFinishing = false
-                                navController.navigate("home") {
-                                    popUpTo("home") { inclusive = true }
+
+                                navController.navigate(
+                                    "viaje_completado/${distanciaTotal}/${duracionFinalMin}/${costoFinal}/${co2Ahorrado}"
+                                ) {
+                                    popUpTo("home") { inclusive = false }
                                 }
                             }
                             .addOnFailureListener {
@@ -265,5 +339,31 @@ fun FinalizarViaje(navController: NavController) {
                 }
             }
         }
+
+        Button(onClick = {
+
+            val permisoCamara = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            )
+
+            if (permisoCamara == PackageManager.PERMISSION_GRANTED) {
+                launcherCamaraFinal.launch()
+            } else {
+                requestCameraPermission.launch(Manifest.permission.CAMERA)
+            }
+
+        }) {
+            Text("Tomar foto final")
+        }
+
+        fotoFinalUri?.let { uri ->
+            Image(
+                painter = rememberAsyncImagePainter(uri),
+                contentDescription = null,
+                modifier = Modifier.size(150.dp)
+            )
+        }
+
     }
 }

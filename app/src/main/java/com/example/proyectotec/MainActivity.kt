@@ -28,6 +28,11 @@ import com.example.proyectotec.ui.theme.media.ReporteScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 
+import com.example.proyectotec.ui.theme.map.ViajeCompletadoScreen
+import com.example.proyectotec.ui.theme.home.BuscarBiciScreen
+
+
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,8 +100,44 @@ class MainActivity : ComponentActivity() {
                         ReporteScreen(navController)
                     }
 
-                    composable("finalizar_viaje") {
-                        FinalizarViaje(navController) }
+                    composable(
+                        route = "finalizar_viaje/{distancia}/{velocidad}/{co2}"
+                    ) { backStackEntry ->
+
+                        val distancia = backStackEntry.arguments?.getString("distancia")?.toDoubleOrNull() ?: 0.0
+                        val velocidad = backStackEntry.arguments?.getString("velocidad")?.toDoubleOrNull() ?: 0.0
+                        val co2 = backStackEntry.arguments?.getString("co2")?.toDoubleOrNull() ?: 0.0
+
+                        FinalizarViaje(
+                            navController = navController,
+                            distanciaTotal = distancia,
+                            velocidadPromedio = velocidad,
+                            co2Ahorrado = co2
+                        )
+                    }
+                    composable(
+                        route = "viaje_completado/{distancia}/{duracion}/{costo}/{co2}",
+                        arguments = listOf(
+                            navArgument("distancia") { type = NavType.StringType },
+                            navArgument("duracion") { type = NavType.StringType },
+                            navArgument("costo") { type = NavType.StringType },
+                            navArgument("co2") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+
+                        val distancia = backStackEntry.arguments?.getString("distancia")?.toDoubleOrNull() ?: 0.0
+                        val duracion = backStackEntry.arguments?.getString("duracion")?.toIntOrNull() ?: 0
+                        val costo = backStackEntry.arguments?.getString("costo")?.toDoubleOrNull() ?: 0.0
+                        val co2 = backStackEntry.arguments?.getString("co2")?.toDoubleOrNull() ?: 0.0
+
+                        ViajeCompletadoScreen(
+                            navController = navController,
+                            distancia = distancia,
+                            duracion = duracion,
+                            costo = costo,
+                            co2 = co2
+                        )
+                    }
                     // 6. PREPARAR VIAJE
                     composable(
                         route = "preparar_viaje/{codigoBici}",
@@ -104,6 +145,10 @@ class MainActivity : ComponentActivity() {
                     ) { backStackEntry ->
                         val codigo = backStackEntry.arguments?.getString("codigoBici") ?: ""
                         PrepararViajeScreen(navController, codigo)
+                    }
+
+                    composable("buscar_bici") {
+                        BuscarBiciScreen(navController)
                     }
                 }
             }
